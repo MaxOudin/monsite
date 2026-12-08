@@ -53,9 +53,9 @@ gem "bootsnap", require: false
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
 gem "image_processing", "~> 2.3", ">= 2.3.1"
 # Depuis image_processing 2.0, les backends sont des dépendances optionnelles à déclarer.
-# ruby-vips : Active Storage + ImageProcessor ; mini_magick : conversion HEIC (ImageProcessor#convert_heic)
-gem "ruby-vips", "~> 2.3"
+# mini_magick : conversion HEIC (ImageProcessor#convert_heic) ; ruby-vips : Active Storage + ImageProcessor
 gem "mini_magick", "~> 5.3"
+gem "ruby-vips", "~> 2.3"
 
 # Archives ZIP (favicon, traitement groupé) — série 3.x corrigée
 gem "rubyzip", ">= 3.4.0", "< 4"
