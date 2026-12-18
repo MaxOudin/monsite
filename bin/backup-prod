@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+#
+# bin/backup-prod — rapatrie en local un dump de la base de production.
+#
+# Le dump est fait dans le conteneur de l'accessoire Kamal (connexion par
+# socket local, aucun mot de passe nécessaire) puis streamé via SSH vers un
+# fichier local au format custom de pg_dump (compressé, restaurable avec
+# pg_restore).
+#
+# Usage :
+#   bin/backup-prod             # dump dans db/backups/
+#   bin/backup-prod --restore   # dump puis restauration dans la base de dev
+#
+# Variables surchargeables : BACKUP_DIR, KEEP (nombre de dumps conservés,
+# 10 par défaut, 0 = pas de rotation), DEV_DB (base cible de --restore).
+
+set -euo pipefail
+
+cd "$(dirname "$0")/.." || exit 1
+DEPLOY_YML="config/deploy.yml"
+
+if [ ! -f "$DEPLOY_YML" ]; then
+  echo "config/deploy.yml introuvable — à lancer depuis la racine du projet." >&2
+  exit 1
+fi
+
+RESTORE=false
+case "${1:-}" in
+  --restore) RESTORE=true ;;
+  "") ;;
+  -h|--help) sed -n '3,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  *) echo "Option inconnue : $1 (voir --help)" >&2; exit 1 ;;
+esac
+
+SERVICE="${SERVICE:-$(awk '/^service:/{print $2; exit}' "$DEPLOY_YML")}"
+HOST="${HOST:-$(awk '/^servers:/{f=1} f && /^ *- /{print $2; exit}' "$DEPLOY_YML")}"
+SSH_USER="${SSH_USER:-$(awk '/^ssh:/{f=1} f && /^ *user:/{print $2; exit}' "$DEPLOY_YML")}"
+PG_USER="${PG_USER:-$(awk '/^accessories:/{f=1} f && /^ *POSTGRES_USER:/{print $2; exit}' "$DEPLOY_YML")}"
+PG_DB="${PG_DB:-$(awk '/^accessories:/{f=1} f && /^ *POSTGRES_DB:/{print $2; exit}' "$DEPLOY_YML")}"
+CONTAINER="${CONTAINER:-${SERVICE}-db}"
+
+BACKUP_DIR="${BACKUP_DIR:-db/backups}"
+KEEP="${KEEP:-10}"
+DEV_DB="${DEV_DB:-cd_development}"
+
+for var in SERVICE HOST SSH_USER PG_USER PG_DB; do
+  if [ -z "${!var}" ]; then
+    echo "Impossible de lire $var depuis $DEPLOY_YML." >&2
+    exit 1
+  fi
+done
+
+mkdir -p "$BACKUP_DIR"
+STAMP="$(date +%Y%m%d-%H%M%S)"
+FILE="$BACKUP_DIR/${PG_DB}-${STAMP}.dump"
+PART="$FILE.part"
+trap 'rm -f "$PART"' EXIT
+
+echo "→ Dump de ${PG_DB} (${CONTAINER} sur ${SSH_USER}@${HOST})…"
+ssh -o BatchMode=yes "${SSH_USER}@${HOST}" \
+  "docker exec ${CONTAINER} pg_dump -U ${PG_USER} -d ${PG_DB} --format=custom --no-owner --no-acl" \
+  > "$PART"
+
+# Un dump vide ou tronqué ne doit jamais remplacer un bon dump.
+if [ ! -s "$PART" ] || ! pg_restore --list "$PART" > /dev/null 2>&1; then
+  echo "✗ Dump vide ou illisible, abandon." >&2
+  exit 1
+fi
+
+mv "$PART" "$FILE"
+TABLES="$(pg_restore --list "$FILE" | grep -c ' TABLE DATA ' || true)"
+echo "✓ $FILE ($(du -h "$FILE" | cut -f1 | tr -d ' '), ${TABLES} tables)"
+
+# Rotation : on garde les KEEP dumps les plus récents de cette base.
+if [ "$KEEP" -gt 0 ]; then
+  ls -1t "$BACKUP_DIR"/"${PG_DB}"-*.dump 2>/dev/null | tail -n +"$((KEEP + 1))" | while read -r old; do
+    rm -f "$old" && echo "  rotation : $old supprimé"
+  done
+fi
+
+if $RESTORE; then
+  echo
+  printf "Restaurer dans la base locale « %s » ? Son contenu sera écrasé. [o/N] " "$DEV_DB"
+  read -r reponse
+  if [[ "$reponse" =~ ^[oOyY]$ ]]; then
+    # --clean --if-exists : remplace les objets existants sans erreur s'ils
+    # n'existent pas encore. Les warnings non bloquants sont tolérés.
+    pg_restore --clean --if-exists --no-owner --no-acl -d "$DEV_DB" "$FILE" || \
+      echo "! pg_restore a signalé des erreurs (souvent bénignes : extensions, commentaires)."
+    echo "✓ Restauré dans $DEV_DB"
+  else
+    echo "Restauration annulée."
+  fi
+fi
