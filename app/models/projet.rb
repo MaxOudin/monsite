@@ -5,7 +5,6 @@
 #  id            :integer          not null, primary key
 #  titre         :string           not null
 #  type_projet   :string           not null
-#  description   :text             not null
 #  image_url     :text
 #  image_url_alt :string
 #  date_debut    :date
@@ -17,6 +16,7 @@
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null
 #  slug          :string
+#  accroche      :string
 #
 # Indexes
 #
@@ -35,7 +35,14 @@ class Projet < ApplicationRecord
 
   validates :titre, presence: true, uniqueness: true
   validates :type_projet, presence: true, inclusion: { in: TYPE_PROJET }
-  validates :description, presence: true, uniqueness: true
+  validates :description, presence: true
+  validates :accroche, length: { maximum: 160 }
+
+  # Contenu structuré en sections, affichées dans cet ordre sur la page projet ;
+  # une section vide n'est pas affichée.
+  has_rich_text :objectif
+  has_rich_text :description
+  has_rich_text :resultat
 
   has_many :outils_projets
   has_many :outils, through: :outils_projets
@@ -43,7 +50,12 @@ class Projet < ApplicationRecord
   scope :ordered, -> { order(Arel.sql("date_debut DESC NULLS LAST"), created_at: :desc, id: :desc) }
 
   pg_search_scope :search_projets,
-                  against: %i[titre description type_projet],
+                  against: %i[titre accroche type_projet],
+                  associated_against: {
+                    rich_text_objectif: [:body],
+                    rich_text_description: [:body],
+                    rich_text_resultat: [:body]
+                  },
                   using: {
                     tsearch: {
                       prefix: true
@@ -58,6 +70,11 @@ class Projet < ApplicationRecord
     previous_projet = index.positive? ? self.class.find(ids[index - 1]) : nil
     next_projet = ids[index + 1] ? self.class.find(ids[index + 1]) : nil
     [previous_projet, next_projet]
+  end
+
+  # Résumé court pour les cartes, la meta description et les données structurées.
+  def resume
+    accroche.presence || description.to_plain_text.squish.truncate(160, separator: " ")
   end
 
   def should_generate_new_friendly_id?

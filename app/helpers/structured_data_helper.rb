@@ -92,7 +92,7 @@ module StructuredDataHelper
       "@context": "https://schema.org",
       "@type": "CreativeWork",
       name: projet.titre,
-      description: projet.description,
+      description: projet.resume,
       image: projet.image_url,
       dateCreated: projet.date_debut&.iso8601,
       dateModified: projet.updated_at.iso8601,

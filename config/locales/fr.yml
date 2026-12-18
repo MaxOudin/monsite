@@ -57,3 +57,10 @@ fr:
       long: "%d %B %Y"
     am: ""
     pm: ""
+  activerecord:
+    attributes:
+      projet:
+        accroche: "Accroche (160 caractères max)"
+        objectif: "Objectif"
+        description: "Description"
+        resultat: "Résultat"

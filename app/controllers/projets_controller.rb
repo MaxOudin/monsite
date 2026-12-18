@@ -61,7 +61,10 @@ class ProjetsController < ApplicationController
     params.require(:projet).permit(
       :titre,
       :type_projet,
+      :accroche,
+      :objectif,
       :description,
+      :resultat,
       :image_url,
       :image_url_alt,
       :date_debut,
