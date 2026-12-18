@@ -18,6 +18,9 @@ if Outil.last != nil
   puts "Reset outils"
 end
 
+# Texte multi-lignes -> HTML Action Text (une ligne = un paragraphe).
+paragraphes = ->(texte) { texte.lines.map(&:strip).reject(&:empty?).map { |l| "<p>#{ERB::Util.h(l)}</p>" }.join }
+
 if Projet.last != nil
   Projet.destroy_all
   puts "Reset projets"
@@ -38,7 +41,7 @@ end
 surf = Projet.create(
   titre: "Surf Ai",
   type_projet: "application web",
-  description: "Surf.Ai est une plateforme de location de planches de surf entre particuliers.
+  description: paragraphes.call("Surf.Ai est une plateforme de location de planches de surf entre particuliers.
   Je peux à la fois proposer mes planches à la location et louer des planches de surf d'autres propriétaires.
   En tant qu'utilisateur, je peux donc créer une planche avec un prix par jour et lui ajouter plusieurs photos pour la proposer à la location.
   Depuis l'accueil, je peux voir les planches disponibles avec la moyenne des notes laissés par les précédents locataires et chacune géocalisée sur la carte.
@@ -47,7 +50,7 @@ surf = Projet.create(
   Avant de confirmer la réservation la plateforme Surf.ai vous montre le récapitulatif de l'offre.
   Vous pourrez y retrouver les détails de votre choix pour vérifier notamment des dates spécifiques et le budget total.
   Surf.Ai offre à chaque utilisateur un espace présentant l'historique de réservations et de locations.
-  Cela favorise l'engagement communautaire grâce aux évaluations et aux avis post-location, améliorant ainsi l'expérience des utilisateurs.",
+  Cela favorise l'engagement communautaire grâce aux évaluations et aux avis post-location, améliorant ainsi l'expérience des utilisateurs."),
   image_url: "https://res.cloudinary.com/dyleaesxc/image/upload/v1698925883/production/66xsp347pg4llarxvcikcys3depg.png",
   image_url_alt: "Capture ecran du projet Surf.ai",
   date_debut: "2023-08-21",
@@ -66,7 +69,7 @@ puts "Projet surf créé"
 surviv = Projet.create(
   titre: "Surviv Ai",
   type_projet: "saas",
-  description: "Surviv.Ai est un logiciel de téléchargement et gestion de factures.
+  description: paragraphes.call("Surviv.Ai est un logiciel de téléchargement et gestion de factures.
   Le but du SaaS (Software As A Service) est d'éliminer les tâches répétitives et chronophages.
   Nous avons choisi d'automatiser le dépôt de factures et de simplifier la visualisation de leur statut.
   Surviv.Ai permet aux utilisateurs ayant créé un compte, de pouvoir enregistrer les factures en téléchargeant le fichier pdf.
@@ -76,7 +79,7 @@ surviv = Projet.create(
   Je peux ensuite visualiser les factures enregistrées et leur statut sous différents aspects selon mon choix.
   Il est aussi possible de voir l'historique des relances faites pour chaque facture.
   Surviv.Ai offre à chaque utilisateur un espace présentant le tableau de bord.
-  Ce tableau de bord présente les informations financières clés autour des délais de paiement.",
+  Ce tableau de bord présente les informations financières clés autour des délais de paiement."),
   image_url: "https://res.cloudinary.com/dyleaesxc/image/upload/v1696419032/Capture_d_e%CC%81cran_2023-10-03_a%CC%80_14.32.06_jwjcda.png",
   image_url_alt: "Capture ecran du projet Survivai, vue des factures en cartes",
   date_debut: "2023-09-04",
@@ -94,12 +97,12 @@ puts "Projet surviv créé"
 music = Projet.create(
   titre: 'Shazam API',
   type_projet: "application web",
-  description: "Voici MaxMusic, outil de recherches de Music par mots clés.
+  description: paragraphes.call("Voici MaxMusic, outil de recherches de Music par mots clés.
   Ma mémoire me fait parfois défaut, et je connais approximativement le titre de la musique...
   Avec Maxmusic vous pouvez utiliser la barre de recherche pour retrouver vos chansons préférées à partir de quelques mots.
   J'ai pensé qu'il serait agréable de trouver directement la pochette de l'album pour avoir un visuel.
   Afin de s'assurer que le résultat convient à notre recherche vous aurez quelques informations supplémentaires.
-  Mais surtout vous aurez la possibilité d'écouter la musique, sans avoir à naviguer sur d'autres onglets ou directement aller voir le clip sur Youtube.",
+  Mais surtout vous aurez la possibilité d'écouter la musique, sans avoir à naviguer sur d'autres onglets ou directement aller voir le clip sur Youtube."),
   image_url: "https://res.cloudinary.com/dyleaesxc/image/upload/v1697205527/home_g3tvhj.png",
   image_url_alt: "Capture ecran du projet MaxMusic, outil de recherche de musiques via API Shazam",
   date_debut: "2023-09-24",
@@ -115,13 +118,13 @@ puts "Projets music créé"
 arko = Projet.create(
   titre: 'CMS personnalisé',
   type_projet: "saas",
-  description: "Arko CMS est un système de gestion de contenu (CMS) qui permet de construire l'API pour un site web.
+  description: paragraphes.call("Arko CMS est un système de gestion de contenu (CMS) qui permet de construire l'API pour un site web.
   Il permet aux utilisateurs de créer, modifier et publier du contenu en ligne sans avoir besoin de compétences techniques.
   En effet, il est possible de créer des projets ou organisations, d'y attribuer du contenu, des images, des documents, des vidéos et de les publier sur le site web.
   Dans le cadre du développement du CMS Arko et du site Partnerships4SustainableCities, des améliorations significatives ont été apportées entre janvier et avril 2024.
   Ces améliorations se concentrent sur la gestion des données et l'expérience utilisateur pour une navigation plus fluide et intuitive.
   Parmi les principales modifications apportées, on retrouve une organisation thématique des données par ordre alphabétique, l'implémentation d'une fonction de recherche par attribut principal, et la possibilité de prévisualiser, télécharger et supprimer divers types de fichiers.
-  De plus, des ajustements ont été faits pour améliorer l'expérience utilisateur, notamment en corrigeant le processus de réinitialisation de mot de passe et en traduisant les informations affichées en plusieurs langues.",
+  De plus, des ajustements ont été faits pour améliorer l'expérience utilisateur, notamment en corrigeant le processus de réinitialisation de mot de passe et en traduisant les informations affichées en plusieurs langues."),
   image_url: "https://res.cloudinary.com/dyleaesxc/image/upload/v1715628235/Capture_d_e%CC%81cran_2024-05-13_a%CC%80_21.18.43_mdlpxr.png",
   image_url_alt: "Capture ecran du projet Arko CMS",
   date_debut: "2024-02-01",
@@ -135,11 +138,11 @@ arko = Projet.create(
 cities = Projet.create(
   titre: 'Partnerships4SustainableCities',
   type_projet: "application web",
-  description: "Partnerships4SustainableCities est une plateforme en ligne qui vise à promouvoir les partenariats pour le développement durable dans les villes.
+  description: paragraphes.call("Partnerships4SustainableCities est une plateforme en ligne qui vise à promouvoir les partenariats pour le développement durable dans les villes.
   Elle offre un espace de collaboration pour les acteurs locaux, régionaux et internationaux engagés dans la mise en œuvre des objectifs de développement durable (ODD) des Nations Unies.
   La plateforme permet aux utilisateurs de partager des informations, des ressources et des bonnes pratiques, de collaborer sur des projets communs et de suivre les progrès réalisés vers les ODD.
   Elle offre également des fonctionnalités de suivi des objectifs, de gestion des partenariats et de communication entre les membres de la communauté.
-  La plateforme Partnerships4SustainableCities est un outil essentiel pour renforcer la coopération et l'engagement en faveur du développement durable au niveau local et mondial.",
+  La plateforme Partnerships4SustainableCities est un outil essentiel pour renforcer la coopération et l'engagement en faveur du développement durable au niveau local et mondial."),
   image_url: "https://res.cloudinary.com/dyleaesxc/image/upload/v1715672170/Capture_d_e%CC%81cran_2024-05-13_a%CC%80_21.19.33_jw5zax.png",
   image_url_alt: "Capture ecran du site Partnerships4SustainableCities",
   date_debut: "2024-02-01",

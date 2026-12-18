@@ -1,6 +1,6 @@
 <% content_for :meta_product_name, "#{@projet.titre} - #{DEFAULT_META["meta_product_name"]}" %>
 <% content_for :meta_title, "#{@projet.titre} - #{DEFAULT_META["meta_title"]}" %>
-<% content_for :meta_description, @projet.description.truncate(160) %>
+<% content_for :meta_description, @projet.resume %>
 <% content_for :meta_image, @projet.image_url if @projet.image_url.present? %>
 
 

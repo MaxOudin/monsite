@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_24_160001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_214239) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -109,7 +109,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_24_160001) do
     t.datetime "created_at", null: false
     t.date "date_debut"
     t.date "date_fin"
-    t.text "description", null: false
     t.string "github_lien"
     t.text "image_url"
     t.string "image_url_alt"
@@ -118,6 +117,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_24_160001) do
     t.string "titre", null: false
     t.string "type_projet", null: false
     t.datetime "updated_at", null: false
+    t.string "accroche"
     t.index ["slug"], name: "index_projets_on_slug", unique: true
     t.index ["titre"], name: "index_projets_on_titre", unique: true
   end

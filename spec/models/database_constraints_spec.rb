@@ -8,7 +8,7 @@ RSpec.describe "Contraintes NOT NULL en base de données" do
   {
     Service => %i[nom description],
     Sujet => %i[nom description numero],
-    Projet => %i[titre type_projet description],
+    Projet => %i[titre type_projet],
     Article => %i[titre theme image_url image_alt couleur],
     Outil => %i[nom description]
   }.each do |model, columns|

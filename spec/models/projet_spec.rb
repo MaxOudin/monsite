@@ -5,7 +5,6 @@
 #  id            :integer          not null, primary key
 #  titre         :string           not null
 #  type_projet   :string           not null
-#  description   :text             not null
 #  image_url     :text
 #  image_url_alt :string
 #  date_debut    :date
@@ -17,6 +16,7 @@
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null
 #  slug          :string
+#  accroche      :string
 #
 # Indexes
 #
@@ -46,9 +46,25 @@ RSpec.describe Projet, type: :model do
       expect(build(:projet, titre: "Projet unique")).not_to be_valid
     end
 
-    it "refuse une description dupliquée" do
-      create(:projet, description: "Une description partagée.")
-      expect(build(:projet, description: "Une description partagée.")).not_to be_valid
+    it "limite l'accroche à 160 caractères" do
+      expect(build(:projet, accroche: "a" * 160)).to be_valid
+      expect(build(:projet, accroche: "a" * 161)).not_to be_valid
+    end
+
+    it "accepte un objectif et un résultat vides" do
+      expect(build(:projet, objectif: nil, resultat: nil)).to be_valid
+    end
+  end
+
+  describe "#resume" do
+    it "renvoie l'accroche si elle est renseignée" do
+      expect(build(:projet, accroche: "Une accroche.").resume).to eq("Une accroche.")
+    end
+
+    it "se rabat sur la description en texte brut, tronquée à 160 caractères" do
+      projet = build(:projet, accroche: nil, description: "<p>#{'mot ' * 60}</p>")
+      expect(projet.resume).not_to include("<p>")
+      expect(projet.resume.length).to be <= 160
     end
   end
 
@@ -77,6 +93,17 @@ RSpec.describe Projet, type: :model do
       create(:projet, titre: "Suivi commandes", description: "Tableau de bord des commandes clients.")
 
       expect(Projet.search_projets("grès")).to contain_exactly(projet)
+    end
+
+    it "trouve un projet par son accroche, son objectif ou son résultat" do
+      par_accroche = create(:projet, titre: "Projet A", accroche: "Boutique de luthier.")
+      par_objectif = create(:projet, titre: "Projet B", objectif: "Remplacer un tableur de planning.")
+      par_resultat = create(:projet, titre: "Projet C", resultat: "Facturation divisée par deux.")
+      create(:projet, titre: "Projet D")
+
+      expect(Projet.search_projets("luthier")).to contain_exactly(par_accroche)
+      expect(Projet.search_projets("tableur")).to contain_exactly(par_objectif)
+      expect(Projet.search_projets("facturation")).to contain_exactly(par_resultat)
     end
 
     it "trouve un projet par son type" do
