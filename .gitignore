@@ -52,3 +52,5 @@
 !/app/assets/builds/.keep
 
 .kamal/secrets
+# Dumps locaux de la prod (bin/backup-prod).
+/db/backups/
