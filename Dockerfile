@@ -35,7 +35,7 @@ WORKDIR /app
 
 # Copier le Gemfile et package.json
 COPY Gemfile Gemfile.lock ./
-COPY package.json bun.lockb* ./
+COPY package.json bun.lock ./
 
 # Installer les gems
 RUN bundle install && \
@@ -43,7 +43,7 @@ RUN bundle install && \
     bundle exec bootsnap precompile --gemfile
 
 # Installer les dépendances JavaScript avec Bun
-RUN bun install
+RUN bun install --frozen-lockfile
 
 # Copier le reste de l'application
 COPY . .
