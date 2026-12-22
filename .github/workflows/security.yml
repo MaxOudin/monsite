@@ -28,6 +28,18 @@ jobs:
           gem install bundler-audit -v "$version" --no-document
       - run: bin/bundler-audit
 
+  bun-audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json # champ packageManager
+      # Échoue si bun.lock n'est plus en phase avec package.json : sinon l'audit
+      # porterait sur des versions qui ne sont pas celles installées.
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run: bin/bun-audit
+
   brakeman:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04

@@ -96,19 +96,30 @@ Fichier : `.github/workflows/security.yml`.
 
 | Déclencheur | Quand | Jobs |
 |-------------|-------|------|
-| `push` sur `main` | à chaque push | bundler-audit, Brakeman, RuboCop |
-| `pull_request` | à chaque PR | bundler-audit, Brakeman, RuboCop |
-| `schedule` | jeudi 08:00 UTC (10:00 Paris en heure d'été, 09:00 en heure d'hiver) | bundler-audit seul |
-| `workflow_dispatch` | Actions → Security → Run workflow | les trois jobs |
+| `push` sur `main` | à chaque push | bundler-audit, bun audit, Brakeman, RuboCop |
+| `pull_request` | à chaque PR | bundler-audit, bun audit, Brakeman, RuboCop |
+| `schedule` | jeudi 08:00 UTC (10:00 Paris en heure d'été, 09:00 en heure d'hiver) | bundler-audit et bun audit |
+| `workflow_dispatch` | Actions → Security → Run workflow | les quatre jobs |
 
 Le cron ne déploie pas : il n'existe pas de workflow de déploiement. `kamal deploy` reste une commande lancée à la main.
 
 Un échec du cron notifie l'auteur du dernier commit sur `main`. Le passage planifié est chaque jeudi à 08:00 UTC, ou plus tôt via Run workflow.
 
+## Paquets JS — bun audit
+
+`bin/bun-audit` est l'équivalent de `bin/bundler-audit` pour les paquets JS de `bun.lock` (trix, dompurify, turbo…). Il est lancé par `bin/ci` et par le job `bun-audit` du workflow.
+
+- Pas de base locale : `bun audit` interroge le registre npm (GitHub Advisory Database), il faut le réseau.
+- Il lit `bun.lock` seul. Le job CI lance d'abord `bun install --frozen-lockfile` : il échoue si `bun.lock` n'est plus en phase avec `package.json`.
+- Corriger : `bun audit fix` (monte dans les plages de `package.json`). Éviter `bun audit fix --latest`, qui peut changer de version majeure.
+- Ignorer : ajouter le GHSA dans `IGNORED` de `bin/bun-audit`, avec la même justification datée que pour les gems.
+
+Corrections du 2026-12-22 : trix 2.1.15 → 2.1.21, dompurify 3.3.1 → 3.5.0, @hotwired/turbo-rails 8.0.20 → 8.0.23 (28 alertes → 0).
+
 ## Procédure en cas d'alerte
 
-1. Lancer `bin/bundler-audit` (ou lire la CI).
+1. Lancer `bin/bundler-audit` et `bin/bun-audit` (ou lire la CI).
 2. Classer : correctif patch ? majeure ? bloqué ? exposition réelle dans l'app ?
-3. Corriger (update borné) **ou** ignorer dans `bin/bundler-audit` avec justification + date de revue.
+3. Corriger (update borné) **ou** ignorer dans `bin/bundler-audit` / `bin/bun-audit` avec justification + date de revue.
 4. Mettre à jour ce document (tableau après corrections).
 5. Ne jamais ignorer une CVE sans vérifier l'exposition dans **ce** codebase.

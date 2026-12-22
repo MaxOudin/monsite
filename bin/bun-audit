@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Wrapper bun audit (paquets JS de bun.lock) avec liste d'ignore documentee.
+# Chaque entree dans IGNORED doit etre justifiee par un commentaire
+# (GHSA + raison + exposition dans l'app + sortie prevue + date de revue).
+# Voir documentation/12_VEILLE_CVE_BUNDLER_AUDIT.md.
+#
+# bun audit interroge le registre npm (GitHub Advisory Database) : pas de base
+# locale a mettre a jour, mais il faut le reseau. Il lit bun.lock seul, sans
+# node_modules : le lockfile doit donc etre a jour (bun install --frozen-lockfile).
+
+set -e
+
+IGNORED=(
+  # Aucun ignore. Chaque future entree : GHSA + raison + exposition dans l'app + sortie prevue + date de revue.
+)
+
+ARGS=()
+for ghsa in "${IGNORED[@]}"; do
+  ARGS+=("--ignore=${ghsa}")
+done
+
+cd "$(dirname "$0")/.."
+exec bun audit "${ARGS[@]}" "$@"
