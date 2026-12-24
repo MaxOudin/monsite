@@ -50,6 +50,11 @@ gem "tzinfo-data", platforms: %i[mingw mswin x64_mingw jruby]
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
 
+# Épinglé explicitement (24/12/2026) : rdoc 8 ne dépend plus de psych, qui sortait du
+# Gemfile.lock. L'app retombait alors sur le psych par défaut de Ruby, vulnérable
+# (GHSA-cc8r-2g8f-7gh9, GHSA-g66p-mmhj-j648, GHSA-jq8v-72r3-49jr) et hors de portée de bundler-audit.
+gem "psych", ">= 5.5.4"
+
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
 gem "image_processing", "~> 2.3", ">= 2.3.1"
 # Depuis image_processing 2.0, les backends sont des dépendances optionnelles à déclarer.
